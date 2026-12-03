@@ -56,6 +56,13 @@ public class MainActivity extends Activity {
         webView.setBackgroundColor(Color.rgb(16,27,24));
 
         webView.setWebViewClient(new WebViewClient() {
+            @Override public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                // Hide public-app-only elements inside the dedicated admin APK.
+                // This does not modify the public website or its mobile navigation.
+                view.evaluateJavascript("(function(){try{var h=(location.hash||'').toLowerCase();var isAdmin=h==='#admin'||document.body.classList.contains('admin')||document.querySelector('#admin');if(!isAdmin)return;var st=document.getElementById('saee-admin-apk-cleanup');if(!st){st=document.createElement('style');st.id='saee-admin-apk-cleanup';document.head.appendChild(st);}st.textContent='.app-bottom-nav,.mobile-bottom{display:none!important}body{padding-bottom:0!important}.admin-notice{display:none!important}';}catch(e){}})();", null);
+            }
+
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
                 String host = uri.getHost() == null ? "" : uri.getHost();
